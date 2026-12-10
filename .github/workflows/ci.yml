@@ -250,6 +250,9 @@ jobs:
             uv add "pandas<=2.3.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links C:\release_wheels
           } elseif ("${{ matrix.pypy-version }}" -eq "pypy-3.8") {
             uv add "pandas<=2.0.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links C:\release_wheels
+            & "$testDir\.venv\Scripts\python.exe" -m ensurepip
+            & "$testDir\.venv\Scripts\python.exe" -m pip install -q wheel setuptools
+            & "$testDir\.venv\Scripts\python.exe" -m pip wheel --no-deps --no-build-isolation -w C:\release_wheels "nanogemm>=0.4.2"
           }
           $currentWheel = (Get-Item "$env:GITHUB_WORKSPACE\dist\yfinance_ta_patterns-*.whl").FullName
           uv add "${currentWheel}" --find-links C:\release_wheels
