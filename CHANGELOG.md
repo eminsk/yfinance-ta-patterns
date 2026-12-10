@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.76] - 2026-12-10
+
+### Changed
+- **Powered by NanoGEMM (`nanogemm>=0.4.2`) — Zero Direct `numpy` Dependency**:
+  - Replaced direct `numpy` dependency and internal `_NumpyShim` boilerplate with `nanogemm>=0.4.2` (`from nanogemm import np`), which bundles the latest compatible NumPy on CPython `3.8–3.15` (including No-GIL) and provides a built-in NumPy-compatible array engine on PyPy `3.12` and CPython `3.16/3.16t`.
+  - Simplified `gemm.py` to delegate directly to NanoGEMM's hybrid SIMD/BLAS router (`matmul`, `score_batch`) and enabled `cosine_similarity_matrix` even without external NumPy.
+
 ## [0.3.75] - 2026-11-15
 
 ### Added & Enhanced

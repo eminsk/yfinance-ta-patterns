@@ -6,8 +6,8 @@ import json
 from numbers import Integral
 from typing import Any
 
-import numpy as np
 import pandas as pd
+from nanogemm import np
 
 from ..data import format_price, format_timestamp, validate_asset_type
 from .scorer import PatternConfidenceResult, SignalGrade

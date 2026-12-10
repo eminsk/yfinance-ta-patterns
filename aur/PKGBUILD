@@ -2,7 +2,7 @@
 
 pkgname=python-yfinance-ta-patterns
 _name=yfinance_ta_patterns
-pkgver=0.3.75
+pkgver=0.3.76
 pkgrel=1
 pkgdesc="Institutional-grade market candlestick pattern scanner with multi-asset backtesting"
 arch=('any')
@@ -11,7 +11,7 @@ license=('MIT')
 depends=(
   'python'
   'python-pandas'
-  'python-numpy'
+  'python-nanogemm'
   'python-pytz'
   'python-rich'
 )
@@ -25,7 +25,7 @@ makedepends=(
   'python-setuptools'
 )
 source=("https://files.pythonhosted.org/packages/source/${_name::1}/${_name}/${_name}-${pkgver}.tar.gz")
-sha256sums=('f578f76d787fb948d32b8fc29d9b5d128ddaac31e44f0fefeb33bf6f09ad6eeb')
+sha256sums=('c1dd7edf23a535f0b878010a74974da03e5e63e7d839e647bc020802f964ce9e')
 
 prepare() {
   cd "${srcdir}/${_name}-${pkgver}"

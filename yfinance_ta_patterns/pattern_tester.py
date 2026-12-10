@@ -8,9 +8,9 @@ import warnings
 from dataclasses import dataclass
 from typing import Any, Sequence, cast
 
-import numpy as np
 import pandas as pd
 import pytz
+from nanogemm import np
 
 from yfinance_ta_patterns.data import (
     classify_asset,

@@ -74,7 +74,7 @@ Verified on **CPython 3.8 through 3.15 and free-threaded No-GIL CPython 3.14t**.
 | **Conda + Native TA-Lib** | `conda install -c conda-forge yfinance-ta-patterns ta-lib` | Full C-accelerated TA-Lib with **zero compilation** |
 | **Pixi** | `pixi add yfinance-ta-patterns` | Modern high-speed reproducible Conda workflow |
 | **Ubuntu / Debian (APT PPA)** | `curl -sS https://eminsk.github.io/ppa/setup.sh \| sudo bash`<br>`sudo apt install python3-yfinance-ta-patterns` | Official PPA repository (pure apt, zero URLs) |
-| **Ubuntu / Debian (.deb)** | `sudo apt install ./python3-yfinance-ta-patterns_0.3.75-1_all.deb` | Native `.deb` package from [Releases](https://github.com/eminsk/yfinance-ta-patterns/releases) |
+| **Ubuntu / Debian (.deb)** | `sudo apt install ./python3-yfinance-ta-patterns_0.3.76-1_all.deb` | Native `.deb` package from [Releases](https://github.com/eminsk/yfinance-ta-patterns/releases) |
 | **Ubuntu / Debian (pipx)** | `sudo apt install pipx && pipx install yfinance-ta-patterns` | Isolated global CLI tool install (PEP 668 compliant) |
 | **uv (Python)** | `uv add yfinance-ta-patterns` | Sub-second pure Python installation |
 | **pip (Python)** | `pip install yfinance-ta-patterns` | Universal PyPI installation |
@@ -691,6 +691,7 @@ If you find this project valuable, encounter issues, or would like to support on
 
 See [CHANGELOG.md](CHANGELOG.md) for full detailed release history, technical audit notes, and benchmark comparisons.
 
+* ⚡ **v0.3.76** — Powered by `nanogemm>=0.4.2` (`from nanogemm import np`): eliminated direct `numpy` dependency and internal `_NumpyShim` boilerplate; CPython `3.8–3.15` (and No-GIL) automatically bundle latest NumPy via `nanogemm`, while PyPy `3.12` and CPython `3.16/3.16t` run autonomously with NanoGEMM's built-in `ng.np` compat engine.
 * 🚀 **v0.3.75** — Portfolio presets (`euro_pairs`, `all_forex`, `majors`, `crypto`) in MCP `ta_scan_watchlist`, automatic 56-pair default scanning when `symbols` is omitted (matching CLI `yftp`), expanded `MAX_WATCHLIST_SYMBOLS=60` with 12-worker multi-threading.
 * 🚀 **v0.3.74** — Pre-session Eurozone & macro-confluence scanning workflows, strict `mypy` typing safety in `AIMarketAnalyst`, broadened `yfinance>=0.2.54` base dependency range eliminating PyPy and Windows No-GIL wheel conflicts, pinned Python 3.8/3.9 runners to `ubuntu-22.04`, and 100% CI pass rate (**52/52 jobs passed**, **613 tests passed**).
 * 🚀 **v0.3.73** — Multi-source resilient economic calendar (native `yfinance.Calendars` + ForexFactory weekly JSON fallback), upstream Yahoo Finance news restoration (`yfinance>=1.8.0`), and enriched MCP `ta_scan_symbol` / `ta_market_analyst_prompt` with weekly macroeconomic events and news catalysts.

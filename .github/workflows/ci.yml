@@ -493,6 +493,7 @@ jobs:
             macOS) deps+=("pandas<=3.0.3") ;;
           esac  # Windows: NumPy only, the pandas-dependent tests are not collected
           python -m pip install --only-binary :all: "${deps[@]}"
+          python -m pip install --no-deps "nanogemm>=0.4.2"
 
       - name: Run test suite from git source (No-GIL)
         env:
@@ -585,7 +586,7 @@ jobs:
           fi
           $PYTHON_BIN -m ensurepip --default-pip || true
           $PYTHON_BIN -m pip install --upgrade pip setuptools wheel pytest rich pytz || true
-          $PYTHON_BIN -m pip install --no-deps .
+          $PYTHON_BIN -m pip install --no-deps . "nanogemm>=0.4.2"
 
       - name: Run test suite & verify Python 3.16 / 3.16t compatibility
         env:

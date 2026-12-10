@@ -7,8 +7,8 @@ from dataclasses import dataclass, field
 from numbers import Integral
 from typing import Any, cast
 
-import numpy as np
 import pandas as pd
+from nanogemm import np
 
 from ..data import validate_ohlc
 from ..gemm import fast_score_batch, get_gemm_backend

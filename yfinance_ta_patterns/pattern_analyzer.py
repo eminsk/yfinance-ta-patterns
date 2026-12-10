@@ -5,10 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any, cast
 
-try:
-    import numpy as np
-except (ImportError, ModuleNotFoundError, RuntimeError, TypeError):  # pragma: no cover
-    from yfinance_ta_patterns.talib_compat import np  # type: ignore[no-redef]
+from nanogemm import np
 
 try:
     import pandas as pd

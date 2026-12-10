@@ -1,12 +1,9 @@
 """High-Performance Hybrid Linear Algebra & Matrix Scoring Engine.
 
-Combines the best of NumPy (rich timeseries structures, datetime indexing, array ergonomics)
-with the best of NanoGEMM (sub-microsecond bare-metal AVX2/FMA/NEON microkernels, zero BLAS
-dispatch overhead, and thread-safe execution in Python 3.13+ Free-Threaded No-GIL).
-
-When nanogemm is installed and hardware SIMD is detected, batch scoring and matrix multiplications
-execute via native bare-metal kernels. When nanogemm is not installed, it falls back seamlessly
-to NumPy or pure Python with 100% numerical parity.
+Powered directly by NanoGEMM (`nanogemm>=0.4.1`), which integrates bare-metal
+AVX2+FMA / ARM NEON / FASM SIMD microkernels, adaptive NumPy BLAS hybrid routing,
+and a built-in NumPy-compatible array layer (`nanogemm.np`) across CPython,
+Free-Threaded No-GIL, and PyPy environments.
 """
 
 from __future__ import annotations
@@ -14,33 +11,21 @@ from __future__ import annotations
 import math
 from typing import Any
 
-# 1. NumPy import with graceful fallback
-try:
-    import numpy as np
+import nanogemm as _ng
+from nanogemm import np
 
-    HAS_NUMPY = True
-except (ImportError, ModuleNotFoundError, RuntimeError, TypeError):  # pragma: no cover
-    np = None  # type: ignore[assignment]
-    HAS_NUMPY = False
-
-# 2. NanoGEMM bare-metal SIMD engine import
-try:
-    import nanogemm as _ng
-
-    HAS_NANOGEMM: bool = bool(getattr(_ng, "is_available", lambda: False)())
-except (ImportError, ModuleNotFoundError, RuntimeError, TypeError, AttributeError):
-    _ng = None  # type: ignore[assignment]
-    HAS_NANOGEMM = False
+HAS_NUMPY: bool = bool(getattr(_ng, "has_numpy", lambda: False)())
+HAS_NANOGEMM: bool = bool(getattr(_ng, "is_available", lambda: False)())
 
 
 def get_gemm_backend() -> str:
     """Return description of the active linear algebra and matrix scoring backend."""
-    if HAS_NANOGEMM and _ng is not None:
+    if HAS_NANOGEMM:
         isa = getattr(_ng, "get_simd_isa", lambda: "SIMD")()
         return f"NanoGEMM ({isa})"
     if HAS_NUMPY:
         return "NumPy (BLAS/Vectorized Fallback)"
-    return "Pure-Python (Scalar Fallback)"
+    return "NanoGEMM Built-in Compat / Pure-Python"
 
 
 def fast_matmul(
@@ -48,13 +33,8 @@ def fast_matmul(
     right: Any,
     out: Any | None = None,
 ) -> Any:
-    """Compute matrix multiplication C = A @ B with optimal backend dispatch.
-
-    Dispatches to NanoGEMM AVX2/FMA microkernel for small-to-medium 2D float32 matrices,
-    or falls back seamlessly to NumPy np.matmul / pure-Python.
-    """
-    # Prefer NanoGEMM for 2D float32 operations when available
-    if HAS_NANOGEMM and _ng is not None and HAS_NUMPY:
+    """Compute matrix multiplication C = A @ B via NanoGEMM hybrid dispatch."""
+    if HAS_NANOGEMM:
         a = np.ascontiguousarray(left, dtype=np.float32)
         b = np.ascontiguousarray(right, dtype=np.float32)
 
@@ -62,7 +42,6 @@ def fast_matmul(
             raise ValueError(
                 f"fast_matmul operands must be 2D matrices, got {a.shape} and {b.shape}"
             )
-
         if a.shape[1] != b.shape[0]:
             raise ValueError(f"Incompatible matrix dimensions: {a.shape} @ {b.shape}")
 
@@ -97,7 +76,6 @@ def fast_matmul(
 
         return target_out
 
-    # Standard NumPy fallback
     if HAS_NUMPY:
         a = np.asarray(left, dtype=np.float32)
         b = np.asarray(right, dtype=np.float32)
@@ -121,7 +99,7 @@ def fast_matmul(
             return out
         return np.matmul(a, b)
 
-    # Pure Python fallback for environments without NumPy or NanoGEMM
+    # Pure Python fallback (e.g. when both native SIMD and external NumPy are mocked off)
     a_list = [list(r) for r in left]
     b_list = [list(r) for r in right]
     m = len(a_list)
@@ -150,32 +128,10 @@ def fast_score_batch(
     """Compute sub-microsecond batched confluence scores for candidate signals.
 
     Calculates: Z = activation(features @ weights + bias).
-    Dispatches to NanoGEMM AVX2 SIMD microkernel if available, otherwise NumPy/Python.
-
-    Parameters
-    ----------
-    features : array-like of shape (N, K)
-        Normalized technical feature rows for N signals across K factors.
-    weights : array-like of shape (K,) or (K, 1)
-        Factor model weights.
-    bias : float, default 0.0
-        Model bias term.
-    activation : str, default "sigmoid"
-        Activation function: "sigmoid", "linear", or "relu".
-    out : optional ndarray or list
-        Pre-allocated output buffer. It is filled in place (and returned) only when its shape
-        (ndarray) or length (list) matches the result; otherwise it is left untouched and a new
-        array/list is returned.
-
-    Returns
-    -------
-    np.ndarray or list[float] of length N
-        Calibrated confluence confidence scores.
+    Dispatches through NanoGEMM's SIMD microkernel and hybrid router.
     """
-    if HAS_NANOGEMM and _ng is not None and HAS_NUMPY and hasattr(_ng, "score_batch"):
+    if HAS_NANOGEMM and hasattr(_ng, "score_batch"):
         try:
-            # The native kernel reinterprets raw memory as float32: sanitize dtype/layout here,
-            # exactly like fast_matmul does, instead of forwarding float64 / strided arrays.
             x32 = np.ascontiguousarray(features, dtype=np.float32)
             w32 = np.ascontiguousarray(weights, dtype=np.float32)
             if x32.ndim == 1:
@@ -206,10 +162,9 @@ def fast_score_batch(
                         pass
                 return native_out
         except Exception:
-            pass  # Fall through to NumPy fallback on any shape/type mismatch
+            pass
 
-    # NumPy Fallback
-    if HAS_NUMPY:
+    if HAS_NUMPY or isinstance(features, np.ndarray):
         x = np.ascontiguousarray(features, dtype=np.float32)
         w = np.ascontiguousarray(weights, dtype=np.float32)
 
@@ -225,7 +180,7 @@ def fast_score_batch(
                 f"Incompatible shapes for scoring: features {x.shape} vs weights {w.shape}"
             )
 
-        logits = np.matmul(x, w)
+        logits = _ng.matmul(x, w) if HAS_NANOGEMM else np.matmul(x, w)
         if logits.ndim == 2 and logits.shape[1] == 1:
             logits = logits[:, 0]
 
@@ -239,12 +194,11 @@ def fast_score_batch(
                     logits += bias_arr
 
         if activation == "sigmoid":
-            # Numerically stable sigmoid without overflow
             clipped = np.clip(logits, -30.0, 30.0)
             res = 1.0 / (1.0 + np.exp(-clipped))
         elif activation == "relu":
             res = np.maximum(0.0, logits)
-        else:  # linear
+        else:
             res = logits
 
         if out is not None and hasattr(out, "__setitem__"):
@@ -259,7 +213,7 @@ def fast_score_batch(
                 pass
         return res
 
-    # Pure Python Fallback
+    # Pure Python fallback
     if hasattr(features, "__len__") and len(features) == 0:
         return []
 
@@ -281,8 +235,7 @@ def fast_score_batch(
     res_list: list[float] = []
     bias_val = (
         float(bias)
-        if bias is not None
-        and (isinstance(bias, (int, float)) or (np is not None and np.isscalar(bias)))
+        if bias is not None and (isinstance(bias, (int, float)) or np.isscalar(bias))
         else 0.0
     )
     for row in x_list:
@@ -311,27 +264,22 @@ def cosine_similarity_matrix(
     """Compute pairwise cosine similarity between query candidate candles and pattern prototypes.
 
     Normalized cosine similarity = (A @ B.T) / (||A|| * ||B||).
-    Accelerated with NanoGEMM AVX2/FMA matrix multiplication.
+    Accelerated with NanoGEMM AVX2/FMA/NEON matrix multiplication and works with built-in `nanogemm.np`.
     """
-    if HAS_NUMPY:
-        q = np.ascontiguousarray(query_vectors, dtype=np.float32)
-        p = np.ascontiguousarray(pattern_prototypes, dtype=np.float32)
-        if q.ndim == 1:
-            q = q.reshape(1, -1)
-        if p.ndim == 1:
-            p = p.reshape(1, -1)
+    q = np.ascontiguousarray(query_vectors, dtype=np.float32)
+    p = np.ascontiguousarray(pattern_prototypes, dtype=np.float32)
+    if q.ndim == 1:
+        q = q.reshape(1, -1)
+    if p.ndim == 1:
+        p = p.reshape(1, -1)
 
-        # Compute dot products via fast_matmul
-        dot_prod = fast_matmul(q, p.T)
+    dot_prod = fast_matmul(q, p.T)
 
-        q_norm = np.linalg.norm(q, axis=1, keepdims=True)
-        p_norm = np.linalg.norm(p, axis=1, keepdims=True)
+    q_norm = np.linalg.norm(q, axis=1, keepdims=True)
+    p_norm = np.linalg.norm(p, axis=1, keepdims=True)
 
-        q_norm = np.where(q_norm == 0.0, 1.0, q_norm)
-        p_norm = np.where(p_norm == 0.0, 1.0, p_norm)
+    q_norm = np.where(q_norm == 0.0, 1.0, q_norm)
+    p_norm = np.where(p_norm == 0.0, 1.0, p_norm)
 
-        denom = q_norm @ p_norm.T
-        return dot_prod / denom
-
-    # Pure Python
-    raise NotImplementedError("cosine_similarity_matrix requires numpy")
+    denom = fast_matmul(q_norm, p_norm.T) if not HAS_NUMPY else (q_norm @ p_norm.T)
+    return dot_prod / denom

@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 from unittest.mock import patch
 
-import numpy as np
 import pytest
+from nanogemm import np
 
 from yfinance_ta_patterns import (
     HAS_NANOGEMM,

@@ -152,9 +152,9 @@ def check_2_dependencies() -> None:
     """Check 2: Import core dependencies and detect TA-Lib mode."""
     from importlib.metadata import version
 
-    import numpy as np
     import pandas as pd
     import rich
+    from nanogemm import np
 
     try:
         import yfinance
@@ -230,8 +230,8 @@ def check_4_runtime_safety() -> None:
 
 
 def _generate_synthetic_ohlcv():
-    import numpy as np
     import pandas as pd
+    from nanogemm import np
 
     t0 = datetime.datetime(2025, 1, 1)
     dates = [(t0 + datetime.timedelta(days=i)).strftime("%Y-%m-%d") for i in range(50)]

@@ -1,6 +1,6 @@
 pkgbase = python-yfinance-ta-patterns
 	pkgdesc = Institutional-grade market candlestick pattern scanner with multi-asset backtesting
-	pkgver = 0.3.75
+	pkgver = 0.3.76
 	pkgrel = 1
 	url = https://github.com/eminsk/yfinance-ta-patterns
 	arch = any
@@ -11,11 +11,11 @@ pkgbase = python-yfinance-ta-patterns
 	makedepends = python-setuptools
 	depends = python
 	depends = python-pandas
-	depends = python-numpy
+	depends = python-nanogemm
 	depends = python-pytz
 	depends = python-rich
 	optdepends = python-yfinance: for live market data downloads via Yahoo Finance
-	source = https://files.pythonhosted.org/packages/source/y/yfinance_ta_patterns/yfinance_ta_patterns-0.3.75.tar.gz
-	sha256sums = f578f76d787fb948d32b8fc29d9b5d128ddaac31e44f0fefeb33bf6f09ad6eeb
+	source = https://files.pythonhosted.org/packages/source/y/yfinance_ta_patterns/yfinance_ta_patterns-0.3.76.tar.gz
+	sha256sums = c1dd7edf23a535f0b878010a74974da03e5e63e7d839e647bc020802f964ce9e
 
 pkgname = python-yfinance-ta-patterns

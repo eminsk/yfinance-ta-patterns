@@ -24,14 +24,10 @@ import sys
 import sysconfig
 from typing import Any
 
-# Try importing numpy; if missing or unsupported (e.g. PyPy 3.12 cpyext), provide pure-Python shim
-try:
-    import numpy as np
+import nanogemm as _ng
+from nanogemm import np  # Real NumPy when installed, or NanoGEMM built-in compat layer
 
-    HAS_NUMPY = True
-except (ImportError, ModuleNotFoundError, RuntimeError, TypeError):  # pragma: no cover
-    np = None  # type: ignore[assignment]
-    HAS_NUMPY = False
+HAS_NUMPY: bool = _ng.has_numpy()
 
 
 class _Vec:
@@ -212,62 +208,7 @@ class _Vec:
         return f"_Vec({self.tolist()})"
 
 
-class _NumpyShim:
-    """Minimal pure-Python shim providing required numpy functions when numpy is unavailable."""
-
-    @staticmethod
-    def asarray(a: Any, dtype: Any = None) -> _Vec:
-        return a if isinstance(a, _Vec) else _Vec(a)
-
-    @staticmethod
-    def array(a: Any, dtype: Any = None) -> _Vec:
-        return _Vec(a.tolist() if isinstance(a, _Vec) else a)
-
-    @staticmethod
-    def zeros(n: int, dtype: Any = None) -> _Vec:
-        return _Vec([0] * n)
-
-    @staticmethod
-    def abs(a: Any) -> Any:
-        return abs(a)
-
-    @staticmethod
-    def maximum(a: Any, b: Any) -> Any:
-        if isinstance(a, _Vec):
-            return a._binop(b, max)
-        elif isinstance(b, _Vec):
-            return b._rbinop(a, max)
-        return max(a, b)
-
-    @staticmethod
-    def minimum(a: Any, b: Any) -> Any:
-        if isinstance(a, _Vec):
-            return a._binop(b, min)
-        elif isinstance(b, _Vec):
-            return b._rbinop(a, min)
-        return min(a, b)
-
-    @staticmethod
-    def mean(a: Any) -> float:
-        if isinstance(a, _Vec):
-            return sum(a) / len(a) if len(a) > 0 else 1.0
-        seq = list(a)
-        return sum(seq) / len(seq) if len(seq) > 0 else 1.0
-
-    @staticmethod
-    def unique(a: Any) -> Any:
-        if hasattr(a, "unique"):
-            return a.unique()
-        return list(dict.fromkeys(a))
-
-    int32 = int
-    float64 = float
-    bool = bool
-    ndarray = _Vec
-
-
-if not HAS_NUMPY:
-    np = _NumpyShim()  # type: ignore[assignment]
+# Built-in NumPy-compatible fallback is supplied directly by `nanogemm.np`.
 
 
 # TA-Lib does not publish the required Windows CPython 3.15 or free-threaded

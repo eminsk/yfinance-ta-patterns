@@ -1,6 +1,6 @@
 [project]
 name = "yfinance-ta-patterns"
-version = "0.3.75"
+version = "0.3.76"
 description = "Institutional-grade market candlestick pattern scanner with multi-asset backtesting, AI confluence scoring, and LLM market intelligence."
 readme = "README.md"
 requires-python = ">=3.8"
@@ -45,10 +45,10 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
+    "nanogemm>=0.4.2",
     "yfinance>=0.2.54; implementation_name != 'pypy' and python_version < '3.16'",
     "pandas>=1.3.0; implementation_name != 'pypy' and python_version < '3.16'",
     "pytz>=2022.5",
-    "numpy>=1.20; implementation_name != 'pypy' and python_version < '3.16'",
     "rich>=10.0.0",
     "typing-extensions>=4.0; python_version < '3.11'",
     "multitasking<0.0.12; python_version < '3.9'",
@@ -62,11 +62,8 @@ pandas = [
     "pandas>=1.3.0, <=3.0.5; implementation_name == 'pypy' and python_version >= '3.11' and python_version < '3.12'",
     "pandas>=1.3.0; implementation_name != 'pypy'",
 ]
-numpy = [
-    "numpy>=1.20; implementation_name == 'pypy' and python_version >= '3.12'",
-]
 gemm = [
-    "nanogemm>=0.3.13",
+    "nanogemm>=0.4.2",
 ]
 dev = [
     "pytest>=8.0; python_version >= '3.9'",

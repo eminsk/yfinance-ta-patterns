@@ -20,8 +20,8 @@ import time
 from collections.abc import Callable, Sequence
 from typing import Any
 
-import numpy as np
 import pandas as pd
+from nanogemm import np
 
 from . import __version__
 from .ai.analyst import AIMarketAnalyst, _json_safe
