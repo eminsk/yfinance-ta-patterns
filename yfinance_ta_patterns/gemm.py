@@ -76,7 +76,12 @@ def fast_matmul(
 
         return target_out
 
-    if HAS_NUMPY:
+    if (
+        HAS_NUMPY
+        or isinstance(left, np.ndarray)
+        or isinstance(right, np.ndarray)
+        or isinstance(out, np.ndarray)
+    ):
         a = np.asarray(left, dtype=np.float32)
         b = np.asarray(right, dtype=np.float32)
         if a.ndim != 2 or b.ndim != 2:
@@ -99,9 +104,17 @@ def fast_matmul(
             return out
         return np.matmul(a, b)
 
-    # Pure Python fallback (e.g. when both native SIMD and external NumPy are mocked off)
-    a_list = [list(r) for r in left]
-    b_list = [list(r) for r in right]
+    # Pure Python fallback (e.g. when both native SIMD and array inputs are absent)
+    if not hasattr(left, "__iter__") or not hasattr(right, "__iter__"):
+        raise ValueError("fast_matmul operands must be 2D matrices")
+    rows_l = list(left)
+    rows_r = list(right)
+    if (rows_l and not hasattr(rows_l[0], "__iter__")) or (
+        rows_r and not hasattr(rows_r[0], "__iter__")
+    ):
+        raise ValueError("fast_matmul operands must be 2D matrices")
+    a_list = [list(r) for r in rows_l]
+    b_list = [list(r) for r in rows_r]
     m = len(a_list)
     k = len(a_list[0]) if m > 0 else 0
     if len(b_list) != k:
@@ -115,6 +128,9 @@ def fast_matmul(
             for p in range(k):
                 s += a_list[i][p] * b_list[p][j]
             res[i][j] = s
+    if isinstance(out, list) and len(out) == m:
+        out[:] = res
+        return out
     return res
 
 
@@ -282,4 +298,4 @@ def cosine_similarity_matrix(
     p_norm = np.where(p_norm == 0.0, 1.0, p_norm)
 
     denom = fast_matmul(q_norm, p_norm.T) if not HAS_NUMPY else (q_norm @ p_norm.T)
-    return dot_prod / denom
+    return np.asarray(dot_prod, dtype=np.float32) / np.asarray(denom, dtype=np.float32)

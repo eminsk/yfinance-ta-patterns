@@ -181,7 +181,7 @@ jobs:
             uv add "${env:GITHUB_WORKSPACE}" --find-links "$env:GITHUB_WORKSPACE\wheelhouse" --no-build-package pandas
           } elseif ("${{ matrix.python-version }}" -eq "3.13t") {
             Remove-Item "$env:GITHUB_WORKSPACE\wheelhouse\yfinance-1.7.0*" -ErrorAction SilentlyContinue
-            uv add "curl-cffi<=0.16.3" "yfinance<=1.5.2" "numpy<=2.4.6" "pandas==3.0.5" --find-links "$env:GITHUB_WORKSPACE\wheelhouse" --no-build-package pandas --no-build-package curl-cffi --no-build-package numpy
+            uv add "curl-cffi<=0.16.3; python_version == '3.13'" "yfinance<=1.5.2; python_version == '3.13'" "numpy<=2.4.6; python_version == '3.13'" "pandas==3.0.5; python_version == '3.13'" --find-links "$env:GITHUB_WORKSPACE\wheelhouse" --no-build-package pandas --no-build-package curl-cffi --no-build-package numpy
             uv add "${env:GITHUB_WORKSPACE}" --find-links "$env:GITHUB_WORKSPACE\wheelhouse" --no-build-package pandas --no-build-package curl-cffi --no-build-package numpy
           } else {
             uv add "${env:GITHUB_WORKSPACE}" --find-links "$env:GITHUB_WORKSPACE\wheelhouse" --no-build-package pandas --no-build-package curl-cffi
@@ -241,13 +241,13 @@ jobs:
           Set-Location $testDir
           uv python pin ${{ matrix.pypy-version }}
           if ("${{ matrix.pypy-version }}" -eq "pypy-3.11.15") {
-            uv add "pandas<=3.0.5" "yfinance<=1.2.0" --find-links C:\release_wheels
+            uv add "pandas<=3.0.5; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links C:\release_wheels
           } elseif ("${{ matrix.pypy-version }}" -eq "pypy-3.10") {
-            uv add "pandas<=2.3.3" "numpy==2.2.6" "yfinance<=1.2.0" --find-links C:\release_wheels
+            uv add "pandas<=2.3.3; implementation_name == 'pypy'" "numpy==2.2.6; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links C:\release_wheels
           } elseif ("${{ matrix.pypy-version }}" -eq "pypy-3.9") {
-            uv add "pandas<=2.3.3" "numpy<2" "yfinance<=1.2.0" --find-links C:\release_wheels
+            uv add "pandas<=2.3.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links C:\release_wheels
           } elseif ("${{ matrix.pypy-version }}" -eq "pypy-3.8") {
-            uv add "pandas<=2.0.3" "numpy<2" "yfinance<=1.2.0" --find-links C:\release_wheels
+            uv add "pandas<=2.0.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links C:\release_wheels
           }
           $currentWheel = (Get-Item "$env:GITHUB_WORKSPACE\dist\yfinance_ta_patterns-*.whl").FullName
           uv add "${currentWheel}" --find-links C:\release_wheels
@@ -309,13 +309,13 @@ jobs:
           cd test_pypy
           uv python pin ${{ matrix.pypy-version }}
           if [ "${{ matrix.pypy-version }}" = "pypy-3.11.15" ]; then
-            uv add "pandas<=3.0.5" --find-links ../release_wheels
+            uv add "pandas<=3.0.5; implementation_name == 'pypy'" --find-links ../release_wheels
           elif [ "${{ matrix.pypy-version }}" = "pypy-3.10" ]; then
-            uv add "pandas<=2.2.3" "numpy==2.2.6" "yfinance<=1.2.0" --find-links ../release_wheels
+            uv add "pandas<=2.2.3; implementation_name == 'pypy'" "numpy==2.2.6; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links ../release_wheels
           elif [ "${{ matrix.pypy-version }}" = "pypy-3.9" ]; then
-            uv add "pandas<=2.2.3" "numpy<2" --find-links ../release_wheels
+            uv add "pandas<=2.2.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" --find-links ../release_wheels
           elif [ "${{ matrix.pypy-version }}" = "pypy-3.8" ]; then
-            uv add "pandas<=2.0.3" "numpy<2" --find-links ../release_wheels
+            uv add "pandas<=2.0.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" --find-links ../release_wheels
           fi
           current_wheel=$(ls "$GITHUB_WORKSPACE/dist"/yfinance_ta_patterns-*.whl)
           uv add "${current_wheel}" --find-links ../release_wheels
@@ -381,13 +381,13 @@ jobs:
           cd test_pypy
           uv python pin ${{ matrix.pypy-version }}
           if [ "${{ matrix.pypy-version }}" = "pypy-3.11.15" ]; then
-            uv add "pandas<=3.0.5" --find-links ../release_wheels
+            uv add "pandas<=3.0.5; implementation_name == 'pypy'" --find-links ../release_wheels
           elif [ "${{ matrix.pypy-version }}" = "pypy-3.10" ]; then
-            uv add "pandas<=2.2.3" "numpy==2.2.6" "yfinance<=1.2.0" --find-links ../release_wheels
+            uv add "pandas<=2.2.3; implementation_name == 'pypy'" "numpy==2.2.6; implementation_name == 'pypy'" "yfinance<=1.2.0; implementation_name == 'pypy'" --find-links ../release_wheels
           elif [ "${{ matrix.pypy-version }}" = "pypy-3.9" ]; then
-            uv add "pandas<=2.2.3" "numpy<2" --find-links ../release_wheels
+            uv add "pandas<=2.2.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" --find-links ../release_wheels
           elif [ "${{ matrix.pypy-version }}" = "pypy-3.8" ]; then
-            uv add "pandas<=2.0.3" "numpy<2" --find-links ../release_wheels
+            uv add "pandas<=2.0.3; implementation_name == 'pypy'" "numpy<2; implementation_name == 'pypy'" --find-links ../release_wheels
           fi
           current_wheel=$(ls "$GITHUB_WORKSPACE/dist"/yfinance_ta_patterns-*.whl)
           uv add "${current_wheel}" --find-links ../release_wheels

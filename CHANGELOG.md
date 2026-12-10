@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.77] - 2026-12-10
+
+### Fixed
+- **Pure-Python / `nanogemm._compat_np` `fast_matmul` Dispatch (`gemm.py`)**:
+  - Updated `fast_matmul` and `cosine_similarity_matrix` to route `nanogemm.np.ndarray` (`NanoArray`) operands and `out` buffers through the NumPy-compatible array path even when native `HAS_NANOGEMM` and external `HAS_NUMPY` are both unavailable (e.g., pure-Python PyPy 3.12), while validating 2D bounds and preserving list output for plain Python lists.
+- **CI Matrix Compatibility**:
+  - Scoped PyPy and Free-Threaded `3.13t` test-harness version pins with environment markers (`implementation_name == 'pypy'`, `python_version == '3.13'`) in `.github/workflows/ci.yml` to prevent universal `uv` resolver conflicts with `nanogemm>=0.4.2`.
+
 ## [0.3.76] - 2026-12-10
 
 ### Changed
