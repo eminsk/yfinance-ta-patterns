@@ -1,6 +1,12 @@
 context:
   name: yfinance-ta-patterns
   version: "0.3.77"
+  # Upstream requires-python is >=3.8, but a conda install also needs
+  # `yfinance` and a compiled `pandas`; in conda-forge both are built for
+  # CPython >=3.11 only, and a single noarch artifact cannot express the
+  # per-implementation markers upstream uses for PyPy / CPython 3.16.
+  # Declaring a lower floor here would produce an uninstallable package.
+  python_min: "3.11"
 
 package:
   name: ${{ name }}
@@ -12,7 +18,8 @@ source:
 build:
   number: 0
   noarch: python
-  script: ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  script:
+    - ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv --disable-pip-version-check
   python:
     entry_points:
       - yfinance-ta-patterns = yfinance_ta_patterns.cli:main
@@ -21,12 +28,12 @@ build:
 
 requirements:
   host:
-    - python >=3.8
+    - python ${{ python_min }}.*
     - pip
     - setuptools >=68
     - wheel
   run:
-    - python >=3.8
+    - python >=${{ python_min }}
     - nanogemm >=0.4.2
     - pandas >=1.3.0
     - rich >=10.0.0
@@ -37,9 +44,20 @@ tests:
   - python:
       imports:
         - yfinance_ta_patterns
+        - yfinance_ta_patterns.mcp_server
+        - yfinance_ta_patterns.economic_calendar
       pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - script:
+      - python -m yfinance_ta_patterns.cli --help
+      - python -m yfinance_ta_patterns.mcp_server --help
+      - yfinance-ta-patterns --help
+      - yftp --help
 
 about:
   homepage: https://github.com/eminsk/yfinance-ta-patterns
   license: MIT
   summary: Institutional-grade market candlestick pattern scanner with multi-asset backtesting and AI confluence scoring
+  repository: https://github.com/eminsk/yfinance-ta-patterns
