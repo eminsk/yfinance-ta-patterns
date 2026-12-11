@@ -22,7 +22,7 @@
 
 High-performance Python library, CLI, and Native MCP Server (`yfinance-ta-mcp`) that downloads multi-asset market data via `yfinance`, detects TA-Lib candlestick patterns, and enriches raw signals using an **AI/Quant Confluence Engine** to generate multi-factor confluence scores (deterministic quantitative confluence heuristic, not uncalibrated win-rate probability), trade setups, and LLM-ready market briefs.
 
-Verified on **CPython 3.8 through 3.15 and free-threaded No-GIL CPython 3.14t**. Linux x86_64 is the primary target (full test suite); the CI matrix also runs Windows and macOS. On these CPython versions the package installs from PyPI with zero compilation. PyPy 3.8-3.12 and CPython 3.16 (development) get only the dependency-free subset from PyPI (`yfinance`, `pandas` and `numpy` are excluded there by environment markers); see the compatibility matrix below for the exact scope.
+Verified on **CPython 3.8 through 3.15 and free-threaded No-GIL CPython 3.14t**. Linux x86_64 is the primary target (full test suite); the CI matrix also runs Linux ARM64 (native aarch64), Windows and macOS (Apple Silicon). On these CPython versions the package installs from PyPI with zero compilation. PyPy 3.8-3.12 and CPython 3.16 (development) get only the dependency-free subset from PyPI (`yfinance`, `pandas` and `numpy` are excluded there by environment markers); see the compatibility matrix below for the exact scope.
 
 > ### 🤝 Community, Issues & Support
 > - 🎬 **Featured on Video:** In-depth walkthrough by **Context Unfiltered (Tech & Science)**: *"New Python Library Combines Candlestick Patterns With AI"* — [Watch on Instagram Reels](https://www.instagram.com/reels/Ddz3Qs5IwKH/)
@@ -651,7 +651,7 @@ uv run --extra dev mypy yfinance_ta_patterns
 uv build
 ```
 
-All 602+ tests pass with 100% success rate on Linux x86_64 across **CPython 3.8 through 3.15** and **free-threaded CPython 3.14t (No-GIL)**, with cross-platform automated matrix verification on Windows and macOS.
+All 614 tests pass with 100% success rate on Linux x86_64 across **CPython 3.8 through 3.15** and **free-threaded CPython 3.14t (No-GIL)**, with cross-platform automated matrix verification on Linux ARM64 (native aarch64), Windows and macOS.
 
 ---
 
