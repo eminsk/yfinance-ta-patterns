@@ -536,7 +536,12 @@ def test_concurrent_multithreaded_pattern_analysis(synthetic_market_candles: pd.
     patterns = ["CDLDOJI", "CDLHAMMER", "CDLENGULFING", "CDLHARAMI"]
 
     def _analyze(pat: str) -> int:
-        analyzer = PatternAnalyzer(synthetic_market_candles)
+        # Give every thread its own frame. Pandas caches index internals lazily
+        # on the Index object, and sharing one frame between threads has been
+        # observed to make the duplicate-timestamp validation fail spuriously
+        # (pandas 2.3.x, Linux x86_64). A per-thread copy keeps this test about
+        # thread safety of the analyzers themselves rather than about pandas.
+        analyzer = PatternAnalyzer(synthetic_market_candles.copy())
         res = analyzer.get_signals(pat)
         return int((res != 0).sum())
 

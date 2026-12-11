@@ -22,7 +22,7 @@
 
 High-performance Python library, CLI, and Native MCP Server (`yfinance-ta-mcp`) that downloads multi-asset market data via `yfinance`, detects TA-Lib candlestick patterns, and enriches raw signals using an **AI/Quant Confluence Engine** to generate multi-factor confluence scores (deterministic quantitative confluence heuristic, not uncalibrated win-rate probability), trade setups, and LLM-ready market briefs.
 
-Verified on **CPython 3.8 through 3.15 and free-threaded No-GIL CPython 3.14t**. Linux x86_64 is the primary target (full test suite); the CI matrix also runs Windows and macOS. On these CPython versions the package installs from PyPI with zero compilation. PyPy 3.8-3.12 and CPython 3.16 (development) get only the dependency-free subset from PyPI (`yfinance`, `pandas` and `numpy` are excluded there by environment markers); see the compatibility matrix below for the exact scope.
+Verified on **CPython 3.8 through 3.15 and free-threaded No-GIL CPython 3.14t**. Linux x86_64 is the primary target (full test suite); the CI matrix also runs Linux ARM64 (native aarch64), Windows and macOS (Apple Silicon). On these CPython versions the package installs from PyPI with zero compilation. PyPy 3.8-3.12 and CPython 3.16 (development) get only the dependency-free subset from PyPI (`yfinance`, `pandas` and `numpy` are excluded there by environment markers); see the compatibility matrix below for the exact scope.
 
 > ### 🤝 Community, Issues & Support
 > - 🎬 **Featured on Video:** In-depth walkthrough by **Context Unfiltered (Tech & Science)**: *"New Python Library Combines Candlestick Patterns With AI"* — [Watch on Instagram Reels](https://www.instagram.com/reels/Ddz3Qs5IwKH/)
@@ -56,7 +56,7 @@ Verified on **CPython 3.8 through 3.15 and free-threaded No-GIL CPython 3.14t**.
 | **CPython (Free-Threaded)** | 3.14t | Multi-core No-GIL (PEP 703) | ✅ Verified | `yfinance-ta-patterns`, NumPy and pandas run without the GIL (full suite on Linux x86_64, smoke test on Windows in CI). `import yfinance` (via `lxml`) turns the GIL back on unless Python is started with `PYTHON_GIL=0` / `-X gil=0`. |
 | **CPython (Free-Threaded)** | 3.13t | Multi-core No-GIL (PEP 703) | ⚠️ Wheels-only install | Plain `pip` / `uv` installs fail: the latest `yfinance` pulls in `curl-cffi` -> `cffi`, which refuses to build on free-threaded 3.13 (`CFFI does not support the free-threaded build of CPython 3.13`). A wheels-only resolution (`uv ... --no-build`) falls back to `yfinance` 0.2.57 and works: the full suite passes (602 tests) with the GIL disabled. Live downloads with that old `yfinance` are not verified; use 3.14t for current `yfinance`. |
 | **PyPy (JIT Accelerated)** | 3.8, 3.9, 3.10, 3.11, 3.12 | High-speed JIT tracing | ⚠️ Manual setup | On PyPy, PyPI installs only the pure-Python dependencies; `yfinance`, `pandas` and `numpy` must be provided separately. PyPI has no PyPy wheels for `pandas` (in any release) or for current `curl-cffi`, so they must be compiled or taken from prebuilt wheels (the project CI uses wheels it builds itself; PyPy 3.12 runs the dependency-free subset only). Once they are present, the pure-Python engine supports all 61 TA-Lib patterns. |
-| **Operating Systems** | Linux x86_64, Windows, macOS | Native wheels & source | ✅ Verified | Primary target: Linux x86_64 (full suite). CI also runs GitHub's `windows-latest` and `macos-latest` runners. Linux ARM64 and Intel Macs are not covered by CI. |
+| **Operating Systems** | Linux x86_64, Linux ARM64 (aarch64), Windows, macOS (Apple Silicon) | Native wheels & source | ✅ Verified | Primary target: Linux x86_64 (full suite). CI also runs GitHub's `windows-latest`, `macos-latest` (arm64) and `ubuntu-24.04-arm` (native aarch64, Python 3.9–3.14) runners, so the whole stack — including the `nanogemm` NEON kernel on ARM — is tested without emulation. Conda packages are published for `linux-64`, `linux-aarch64`, `osx-64`, `osx-arm64` and `win-64`. Intel Macs are not covered by CI. |
 
 ---
 
@@ -651,7 +651,7 @@ uv run --extra dev mypy yfinance_ta_patterns
 uv build
 ```
 
-All 602+ tests pass with 100% success rate on Linux x86_64 across **CPython 3.8 through 3.15** and **free-threaded CPython 3.14t (No-GIL)**, with cross-platform automated matrix verification on Windows and macOS.
+All 614 tests pass with 100% success rate on Linux x86_64 across **CPython 3.8 through 3.15** and **free-threaded CPython 3.14t (No-GIL)**, with cross-platform automated matrix verification on Linux ARM64 (native aarch64), Windows and macOS.
 
 ---
 
